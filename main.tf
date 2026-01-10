@@ -113,3 +113,9 @@ resource "bizflycloud_cloud_database_instance" "this" {
     ]
   }
 }
+
+data "bizflycloud_cloud_database_node" "this" {
+  for_each = toset([for v in try(bizflycloud_cloud_database_instance.this[0].nodes, []): v.id])
+
+  id = each.value
+}
