@@ -1,30 +1,67 @@
 # BizflyCloud Cloud Database module
 
-## Submodules
+This module help create a Cloud Database instance on BizflyCloud 
 
-## Development
+## Usage
 
-1. Install `terrform`, `tflint`, `terraform-docs` and `make`
-2. Using make
+```hcl
+module "a_database" {
+  source  = "tofu-modules/cloud-database/bizflycloud"
+  version = "~>0.1.0"
 
+  name      = "your-redis"
+  backup_id = null
+
+  engine         = "Redis"
+  engine_version = "7.4.0"
+
+  flavor_name       = "2c_4g"
+  instance_type     = "premium"
+  availability_zone = "HN1"
+  volume_size       = 80
+  volume_autoscale  = false
+  volume_limited    = 260
+  volume_threshold  = 80
+
+  is_public_access = false
+  network_ids      = ["your-vpc-id"]
+
+  parameters = [
+    # Performance settings
+    {
+      name  = "maxclients"
+      value = "10000" # Maximum number of connected clients
+    },
+    # Memory management
+    {
+      name  = "maxmemory-policy"
+      value = "allkeys-lru" # evict least recently used keys when memory limit is reached
+    },
+    # Persistence settings
+    {
+      name  = "save"
+      value = "900 1 300 10 60 10000" # Save to disk: after 900 sec if at least 1 key changed, etc.
+    },
+    {
+      name  = "timeout"
+      value = "300" # Close connection after 300 seconds of inactivity
+    },
+    {
+      name  = "tcp-keepalive"
+      value = "300" # Send TCP keepalive every 300 seconds
+    },
+    # Slow log settings
+    {
+      name  = "slowlog-log-slower-than"
+      value = "10000" # Log commands that take longer than 10000 microseconds
+    },
+    {
+      name  = "slowlog-max-len"
+      value = "128" # Maximum number of slowlog entries
+    },
+  ]
+}
 ```
-make help
-```
-
-## Contributing
-
-All code contributions must go through a pull request and approved by a core developer before being merged. 
-This is to ensure proper review of all the code.
-
-Fork the project, create a feature branch, and send a pull request.
-
-If you would like to help take a look at the [list of issues](https://github.com/tofu-modules/terraform-bizflycloud-cloud-database/issues).
-
-## License
-
-This project is released under the MIT License.   
-Copyright © 2026 [Oanh Nguyen](https://github.com/oanhnn)   
-Please see [License File](https://github.com/tofu-modules/terraform-bizflycloud-cloud-database/blob/main/LICENSE) for more information.
 
 <!-- BEGIN_TF_DOCS -->
 ## Requirements
@@ -90,3 +127,27 @@ No modules.
 | <a name="output_instance_id"></a> [instance\_id](#output\_instance\_id) | n/a |
 | <a name="output_nodes"></a> [nodes](#output\_nodes) | n/a |
 <!-- END_TF_DOCS -->
+
+## Development
+
+1. Install `terrform`, `tflint`, `terraform-docs` and `make`
+2. Using make
+
+```
+make help
+```
+
+## Contributing
+
+All code contributions must go through a pull request and approved by a core developer before being merged. 
+This is to ensure proper review of all the code.
+
+Fork the project, create a feature branch, and send a pull request.
+
+If you would like to help take a look at the [list of issues](https://github.com/tofu-modules/terraform-bizflycloud-cloud-database/issues).
+
+## License
+
+This project is released under the MIT License.   
+Copyright © 2026 [Oanh Nguyen](https://github.com/oanhnn)   
+Please see [License File](https://github.com/tofu-modules/terraform-bizflycloud-cloud-database/blob/main/LICENSE) for more information.
