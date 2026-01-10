@@ -1,0 +1,52 @@
+name: Run TFLint check
+
+on:
+  - push
+
+permissions:
+  contents: write
+
+jobs:
+  tflint-check:
+    name: Run TFLint check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Setup TFLint
+        uses: terraform-linters/setup-tflint@v6
+
+      - name: Cache plugin dir
+        uses: actions/cache@v5
+        with:
+          path: ~/.tflint.d/plugins
+          key: tflint-${{ hashFiles('.tflint.hcl') }}
+
+      - name: Show version
+        run: |
+          tflint --version
+
+      - name: Run check
+        run: |
+          tflint --init
+          tflint --format=compact --no-color
+
+      - name: Run check modules
+        run: |
+          if [ -d "modules" ] ; then
+            cd modules
+            for f in * ; do
+              if [ -d "$f" ] ; then
+                cd $f
+                tflint --init
+                tflint --format=compact --no-color
+                cd ..
+              fi
+            done
+          fi
+
+      - name: Commit changes
+        uses: stefanzweifel/git-auto-commit-action@v7
+        with:
+          commit_message: Run TFLint check
